@@ -76,6 +76,8 @@ const about = defineCollection({
     z.object({
       /** 이름 아래 한 줄 소개 (예: 건축 디자이너) */
       role: z.string().optional(),
+      /** 첫 화면(/ko/)에 크게 표시되는 소개 문장. 줄바꿈이 그대로 반영됩니다. */
+      intro: z.string().optional(),
       /** 프로필 사진 (선택) */
       photo: image().optional(),
       /** 학력·경력·수상 등. 섹션은 자유롭게 추가/삭제할 수 있습니다. */

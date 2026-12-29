@@ -1,14 +1,16 @@
 ---
 /**
- * 홈 = 프로젝트 목록
- * - 필터: ?category=<키>  (예: /ko/?category=residential)
- * - 정렬: ?sort=asc (오래된순). 기본은 최신순
+ * 첫 화면 = 소개 (/ko/, /en/)
+ * - 이름(작게): src/config/site.ts
+ * - 소개 문장(크게): src/content/about/ko.md, en.md 의 intro
+ * - 화면에는 이름·소개 문장·배경 점만 있습니다. 아무 곳이나 클릭(탭)하면 프로젝트 목록으로 이동합니다.
  */
-import ProjectCard from '@/components/ProjectCard.astro';
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getEntry } from 'astro:content';
+import { site } from '@/config/site';
 import type { Lang } from '@/i18n/ui';
 import { langPaths, useTranslations } from '@/i18n/utils';
-import { categoryLabel, getVisibleProjects, usedCategories } from '@/lib/projects';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { localeUrl } from '@/lib/url';
 
 export function getStaticPaths() {
   return langPaths();
@@ -16,123 +18,118 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
-const projects = await getVisibleProjects(lang);
-const cats = usedCategories(projects);
+
+const about = (await getEntry('about', lang)) ?? (await getEntry('about', 'ko'));
+const intro = (about?.data.intro ?? site.description[lang]).trim();
+/** 소개 문장에서 줄을 바꾼 곳마다 한 줄씩 (빈 줄은 문단 간격) */
+const introLines = intro.split(/\r?\n/).map((line) => line.trim());
+const introLang = about && about.id !== lang ? about.id : undefined;
+
+const projectsUrl = localeUrl(lang, 'projects/');
 ---
 
-<BaseLayout lang={lang} route="">
-  <div class="container">
-    <div class="toolbar">
-      <h1 class="visually-hidden">{t('list.title')}</h1>
-      <nav class="filters" aria-label={t('list.filterLabel')}>
-        <ul role="list">
-          <li>
-            <a href="./" data-filter="" aria-current="true">
-              {t('list.all')}<sup class="tabular">{projects.length}</sup>
-            </a>
-          </li>
-          {
-            cats.map(({ key, count }) => (
-              <li>
-                <a href={`?category=${key}`} data-filter={key}>
-                  {categoryLabel(key, lang)}
-                  <sup class="tabular">{count}</sup>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      <div class="sort" role="group" aria-label={t('list.sortLabel')}>
-        <button type="button" data-sort="desc" aria-pressed="true">{t('list.sortDesc')}</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" data-sort="asc" aria-pressed="false">{t('list.sortAsc')}</button>
-      </div>
+<BaseLayout lang={lang} route="" bare description={intro.replace(/\s*\n\s*/g, ' ')}>
+  <Fragment slot="head">
+    <link rel="prefetch" href={projectsUrl} />
+    <script is:inline define:vars={{ projectsUrl }}>
+      // 예전 주소(/ko/?category=…)로 들어오면 프로젝트 목록으로 보냅니다.
+      if (/[?&](category|sort)=/.test(location.search)) location.replace(projectsUrl + location.search);
+      // 다른 페이지에서 전환 효과로 돌아올 때는 등장 애니메이션을 생략합니다.
+      addEventListener(
+        'pagereveal',
+        (e) => {
+          if (e.viewTransition) document.documentElement.dataset.vt = '';
+        },
+        { once: true },
+      );
+    </script>
+  </Fragment>
+
+  <div class="container intro">
+    <div class="lead">
+      <h1 class="name reveal" style="--i: 0">{site.name[lang]}</h1>
+      <p class="text reveal" style="--i: 1" lang={introLang}>
+        {introLines.map((line) => <span class="line">{line}</span>)}
+      </p>
     </div>
-
-    <p class="status visually-hidden" aria-live="polite" data-status></p>
-
-    <ul role="list" class="project-grid" data-grid>
-      {projects.map((project, index) => <ProjectCard project={project} index={index} />)}
-    </ul>
-    <p class="empty" data-empty hidden>{t('list.empty')}</p>
+    <!-- 화면 전체를 덮는 투명한 링크. 글자는 키보드로 이동했을 때만 보입니다. -->
+    <a class="enter" href={projectsUrl}>{t('home.enter')} →</a>
   </div>
 </BaseLayout>
 
-<script>
-  import { initProjectFilter } from '@/scripts/filter';
-  initProjectFilter();
-</script>
-
 <style>
-  .toolbar {
+  /* 소개 화면이 브라우저 높이를 꽉 채우도록 */
+  :global(#main) {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-6);
-    padding-block: var(--space-6) var(--space-6);
-  }
-  .filters ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    margin: 0;
-  }
-  .filters a,
-  .sort button {
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-    color: var(--fg-muted);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-  .filters a:hover,
-  .sort button:hover,
-  .filters a[aria-current='true'],
-  .sort button[aria-pressed='true'] {
-    color: var(--fg);
-  }
-  .filters a[aria-current='true'] {
-    text-decoration: underline;
-    text-underline-offset: 0.35em;
-  }
-  sup {
-    margin-left: 0.2em;
-    font-size: 0.7em;
-    vertical-align: super;
-    line-height: 0;
-  }
-  .sort {
-    display: flex;
-    gap: var(--space-2);
-    align-items: baseline;
-    color: var(--fg-muted);
+    flex-direction: column;
   }
 
-  .project-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
-    gap: var(--space-7) var(--col-gap);
-    margin: 0;
+  .intro {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-block: var(--space-8);
   }
-  @media (min-width: 40rem) {
-    .project-grid {
-      --cols: 2;
+  .lead {
+    max-width: 40rem;
+  }
+
+  .name {
+    /* 프로젝트 목록으로 이동하면 이 이름이 헤더 왼쪽 이름 자리로 옮겨 가며 이어집니다 */
+    view-transition-name: site-name;
+    width: fit-content;
+    font-size: var(--size-small);
+    font-weight: var(--weight-regular);
+    letter-spacing: 0;
+  }
+
+  .text {
+    margin-top: var(--space-4);
+    font-size: var(--size-large);
+    font-weight: var(--weight-regular);
+    line-height: 2;
+    letter-spacing: 0;
+  }
+  /* 소개 문장에서 줄을 바꾼 곳은 화면에서도 줄바꿈하고, 긴 줄은 길이를 고르게 나눕니다 */
+  .line {
+    display: block;
+    text-wrap: balance;
+  }
+  .line:empty {
+    height: 0.6em;
+  }
+
+  /* 화면 어디를 눌러도 이 링크가 눌리도록 투명한 덮개를 깝니다 */
+  .enter {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-5);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    opacity: 0;
+  }
+  .enter:focus-visible {
+    opacity: 1;
+  }
+  .enter::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* 처음 들어왔을 때 순서대로 떠오르는 효과 */
+  .reveal {
+    animation: rise 1s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 120ms);
+  }
+  :global(html[data-vt]) .reveal {
+    animation: none;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
     }
-  }
-  @media (min-width: 68rem) {
-    .project-grid {
-      --cols: 3;
-    }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .project-grid {
-      row-gap: var(--col-gap);
-    }
-  }
-  .empty {
-    padding-block: var(--space-9);
-    color: var(--fg-muted);
   }
 </style>

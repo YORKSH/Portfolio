@@ -14,7 +14,7 @@ const { lang, route, navRoute = route } = Astro.props;
 const t = useTranslations(lang);
 
 const nav = [
-  { key: 'projects', label: t('nav.projects'), route: '', match: (r: string) => r === '' || r.startsWith('projects/') },
+  { key: 'projects', label: t('nav.projects'), route: 'projects/', match: (r: string) => r.startsWith('projects/') },
   { key: 'about', label: t('nav.about'), route: 'about/', match: (r: string) => r.startsWith('about') },
   { key: 'contact', label: t('nav.contact'), route: 'contact/', match: (r: string) => r.startsWith('contact') },
 ];
@@ -55,15 +55,18 @@ const nav = [
     min-height: var(--header-h);
   }
   .brand {
+    /* 첫 화면의 이름이 페이지 이동 시 이 자리로 옮겨 가며 이어집니다 */
+    view-transition-name: site-name;
     font-size: var(--text-md);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
     text-decoration: none;
   }
   .nav {
     display: flex;
     align-items: baseline;
     gap: var(--space-5);
+    margin-left: auto;
   }
   .nav ul {
     display: flex;

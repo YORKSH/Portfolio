@@ -20,26 +20,33 @@
   --dot-gap: 22px; /* 점 간격 */
 
   /* ── 글꼴 ─────────────────────────── */
-  /* 영문 글꼴을 바꾸려면 --font-latin만 바꾸세요. 한글은 Pretendard로 표시됩니다. */
-  --font-latin: 'Pretendard Variable';
-  --font-sans: var(--font-latin), 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
-    system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  /* 한글·영문 모두 KoPubWorld바탕체 (파일: public/fonts/kopubworld-batang/) */
+  --font-body: 'KoPubWorld Batang', 'Noto Serif KR', 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
 
-  /* ── 글자 크기 (화면 폭에 따라 부드럽게 변화) ── */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: clamp(1.0625rem, 0.98rem + 0.3vw, 1.1875rem);
-  --text-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --text-xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
-  --text-display: clamp(2.25rem, 1.5rem + 3.4vw, 4.75rem);
+  /* ── 글자 크기: 10pt · 11pt · 12pt 세 가지만 씁니다 ── */
+  /* 이 세 줄만 바꾸면 사이트 전체 글자 크기가 바뀝니다. (화면에서 1pt ≈ 1.33px) */
+  --size-small: 10pt; /* 메뉴, 연도·위치 같은 정보, 캡션 */
+  --size-body: 11pt; /* 본문 */
+  --size-large: 12pt; /* 제목, 첫 화면 소개 문장 */
 
-  --leading-tight: 1.15;
-  --leading-normal: 1.6;
-  --leading-relaxed: 1.8;
+  /* 각 부분이 위 세 크기 중 무엇을 쓰는지 (보통은 건드리지 않아도 됩니다) */
+  --text-xs: var(--size-small);
+  --text-sm: var(--size-small);
+  --text-base: var(--size-body);
+  --text-md: var(--size-body);
+  --text-lg: var(--size-large);
+  --text-xl: var(--size-large);
+  --text-display: var(--size-large);
+
+  --leading-tight: 1.5;
+  --leading-normal: 1.8;
+  --leading-relaxed: 1.9;
+
+  /* 굵기: KoPubWorld바탕체는 Light(300)·Medium(400)·Bold(700) 세 가지입니다 */
+  --weight-light: 300;
   --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
+  --weight-medium: 400;
+  --weight-semibold: 700;
 
   /* ── 여백 ─────────────────────────── */
   --space-1: 0.25rem;

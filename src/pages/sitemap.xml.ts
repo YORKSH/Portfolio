@@ -9,7 +9,7 @@ import { localeUrl } from '@/lib/url';
 export const GET: APIRoute = async ({ site }) => {
   const abs = (path: string) => new URL(path, site).href;
   const projects = await getVisibleProjects('ko');
-  const routes = ['', 'about/', 'contact/', ...projects.map((p) => `projects/${p.slug}/`)];
+  const routes = ['', 'projects/', 'about/', 'contact/', ...projects.map((p) => `projects/${p.slug}/`)];
 
   const urls = routes.flatMap((route) =>
     langs.map((lang) => {

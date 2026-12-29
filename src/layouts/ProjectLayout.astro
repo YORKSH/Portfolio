@@ -92,11 +92,11 @@ const og = await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cov
     padding-top: var(--space-7);
   }
   .project-title {
-    max-width: 18ch;
+    max-width: var(--measure);
     font-size: var(--text-display);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.035em;
-    line-height: 1.05;
+    letter-spacing: 0;
+    line-height: var(--leading-tight);
   }
   .intro {
     row-gap: var(--space-6);
@@ -110,7 +110,7 @@ const og = await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cov
     max-width: var(--measure);
     font-size: var(--text-lg);
     line-height: var(--leading-normal);
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
   @media (min-width: 60rem) {
     .intro-meta {

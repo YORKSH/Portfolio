@@ -38,11 +38,11 @@ body {
   );
   background-size: var(--dot-gap) var(--dot-gap);
   background-position: calc(var(--dot-gap) / -2) calc(var(--dot-gap) / -2);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: var(--weight-regular);
   line-height: var(--leading-normal);
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -77,6 +77,15 @@ select {
   color: inherit;
 }
 
+/* 코드 표기도 본문과 같은 글꼴 */
+code,
+kbd,
+samp,
+pre {
+  font-family: inherit;
+  font-size: 0.95em;
+}
+
 button {
   cursor: pointer;
   background: none;
@@ -88,9 +97,9 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-regular);
   line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 

@@ -19,6 +19,8 @@ const ko = {
   'nav.skip': '본문으로 건너뛰기',
   'lang.switch': 'Switch to English',
 
+  'home.enter': '프로젝트 보기',
+
   'list.title': '프로젝트',
   'list.all': '전체',
   'list.filterLabel': '카테고리 필터',
@@ -69,6 +71,8 @@ const en: Record<UiKey, string> = {
   'nav.contact': 'Contact',
   'nav.skip': 'Skip to content',
   'lang.switch': '한국어로 보기',
+
+  'home.enter': 'View projects',
 
   'list.title': 'Projects',
   'list.all': 'All',

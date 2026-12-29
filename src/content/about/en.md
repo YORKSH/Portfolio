@@ -1,6 +1,10 @@
 ---
 role: Architectural Designer
 
+intro: |
+  I am interested in how space meets everyday life.
+  I look for architecture that reveals rather than erases the conditions of its site.
+
 # photo: ./profile.jpg
 
 sections:
