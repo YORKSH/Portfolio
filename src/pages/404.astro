@@ -13,12 +13,12 @@ import { localeUrl } from '@/lib/url';
       <div>
         <h1>{ui.ko['notFound.title']}</h1>
         <p>{ui.ko['notFound.body']}</p>
-        <a href={localeUrl('ko')}>{ui.ko['notFound.home']} →</a>
+        <a href={localeUrl('ko', 'projects/')}>{ui.ko['notFound.home']} →</a>
       </div>
       <div lang="en">
         <h2>{ui.en['notFound.title']}</h2>
         <p>{ui.en['notFound.body']}</p>
-        <a href={localeUrl('en')}>{ui.en['notFound.home']} →</a>
+        <a href={localeUrl('en', 'projects/')}>{ui.en['notFound.home']} →</a>
       </div>
     </div>
     <p class="visually-hidden">{site.name.ko}</p>

@@ -31,9 +31,11 @@ interface Props {
   canonicalLang?: Lang;
   /** 헤더 메뉴 강조용 경로 (기본: route). 404처럼 어느 메뉴도 강조하지 않을 때 'none' */
   navRoute?: string;
+  /** 첫 화면(소개)처럼 헤더 이름·푸터 없이 화면 하나를 꽉 채울 때 */
+  bare?: boolean;
 }
 
-const { lang, route, title, description, bgColor, ogImage, ogType, noindex, canonicalLang, navRoute } =
+const { lang, route, title, description, bgColor, ogImage, ogType, noindex, canonicalLang, navRoute, bare = false } =
   Astro.props;
 const t = useTranslations(lang);
 const theme = themeFromBg(bgColor ?? DEFAULT_BG);
@@ -81,11 +83,11 @@ const mediaLabels = {
   </head>
   <body>
     <a class="skip-link" href="#main">{t('nav.skip')}</a>
-    <Header lang={lang} route={route} navRoute={navRoute} />
+    <Header lang={lang} route={route} navRoute={navRoute} brand={!bare} />
     <main id="main">
       <slot />
     </main>
-    <Footer lang={lang} />
+    {!bare && <Footer lang={lang} />}
     <script type="application/json" id="media-labels" set:html={JSON.stringify(mediaLabels)} />
   </body>
 </html>

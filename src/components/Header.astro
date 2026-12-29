@@ -9,12 +9,14 @@ interface Props {
   lang: Lang;
   route: string;
   navRoute?: string;
+  /** false면 왼쪽 이름을 숨깁니다 (첫 화면은 이름을 크게 따로 보여주므로) */
+  brand?: boolean;
 }
-const { lang, route, navRoute = route } = Astro.props;
+const { lang, route, navRoute = route, brand = true } = Astro.props;
 const t = useTranslations(lang);
 
 const nav = [
-  { key: 'projects', label: t('nav.projects'), route: '', match: (r: string) => r === '' || r.startsWith('projects/') },
+  { key: 'projects', label: t('nav.projects'), route: 'projects/', match: (r: string) => r.startsWith('projects/') },
   { key: 'about', label: t('nav.about'), route: 'about/', match: (r: string) => r.startsWith('about') },
   { key: 'contact', label: t('nav.contact'), route: 'contact/', match: (r: string) => r.startsWith('contact') },
 ];
@@ -22,7 +24,7 @@ const nav = [
 
 <header class="site-header">
   <div class="container inner">
-    <a class="brand" href={localeUrl(lang)}>{site.name[lang]}</a>
+    {brand && <a class="brand" href={localeUrl(lang)}>{site.name[lang]}</a>}
     <nav class="nav" aria-label="Main">
       <ul role="list">
         {
@@ -55,6 +57,8 @@ const nav = [
     min-height: var(--header-h);
   }
   .brand {
+    /* 첫 화면의 큰 이름이 페이지 이동 시 이 자리로 줄어들며 이어집니다 */
+    view-transition-name: site-name;
     font-size: var(--text-md);
     font-weight: var(--weight-semibold);
     letter-spacing: -0.01em;
@@ -64,6 +68,7 @@ const nav = [
     display: flex;
     align-items: baseline;
     gap: var(--space-5);
+    margin-left: auto;
   }
   .nav ul {
     display: flex;

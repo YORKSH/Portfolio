@@ -19,6 +19,10 @@ const ko = {
   'nav.skip': '본문으로 건너뛰기',
   'lang.switch': 'Switch to English',
 
+  'home.enter': '아무 곳이나 클릭하여 프로젝트 보기',
+  'home.enterTouch': '아무 곳이나 탭하여 프로젝트 보기',
+  'home.categories': '카테고리별 프로젝트',
+
   'list.title': '프로젝트',
   'list.all': '전체',
   'list.filterLabel': '카테고리 필터',
@@ -69,6 +73,10 @@ const en: Record<UiKey, string> = {
   'nav.contact': 'Contact',
   'nav.skip': 'Skip to content',
   'lang.switch': '한국어로 보기',
+
+  'home.enter': 'Click anywhere to view projects',
+  'home.enterTouch': 'Tap anywhere to view projects',
+  'home.categories': 'Projects by category',
 
   'list.title': 'Projects',
   'list.all': 'All',

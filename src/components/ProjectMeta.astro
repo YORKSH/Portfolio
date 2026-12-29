@@ -30,7 +30,7 @@ const fallbackLang = project.translated ? undefined : 'ko';
         data.category.map((c, i) => (
           <>
             {i > 0 && ', '}
-            <a class="link-quiet" href={`${localeUrl(lang)}?category=${c}`}>
+            <a class="link-quiet" href={`${localeUrl(lang, 'projects/')}?category=${c}`}>
               {categoryLabel(c, lang)}
             </a>
           </>
