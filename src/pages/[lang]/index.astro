@@ -1,17 +1,15 @@
 ---
 /**
  * 첫 화면 = 소개 (/ko/, /en/)
- * - 이름: src/config/site.ts
- * - 한 줄 소개(role)·소개 문장(intro): src/content/about/ko.md, en.md
- * - 화면 아무 곳이나 클릭(탭)하면 프로젝트 목록(/ko/projects/)으로 이동합니다.
- *   아래쪽 카테고리를 누르면 그 카테고리로 걸러진 목록으로 바로 갑니다.
+ * - 이름(작게): src/config/site.ts
+ * - 소개 문장(크게): src/content/about/ko.md, en.md 의 intro
+ * - 화면에는 이름·소개 문장·배경 점만 있습니다. 아무 곳이나 클릭(탭)하면 프로젝트 목록으로 이동합니다.
  */
 import { getEntry } from 'astro:content';
 import { site } from '@/config/site';
 import type { Lang } from '@/i18n/ui';
 import { langPaths, useTranslations } from '@/i18n/utils';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { categoryLabel, getVisibleProjects, usedCategories } from '@/lib/projects';
 import { localeUrl } from '@/lib/url';
 
 export function getStaticPaths() {
@@ -22,18 +20,15 @@ const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 
 const about = (await getEntry('about', lang)) ?? (await getEntry('about', 'ko'));
-const role = about?.data.role;
 const intro = (about?.data.intro ?? site.description[lang]).trim();
 /** 소개 문장에서 줄을 바꾼 곳마다 한 줄씩 (빈 줄은 문단 간격) */
 const introLines = intro.split(/\r?\n/).map((line) => line.trim());
 const introLang = about && about.id !== lang ? about.id : undefined;
 
-const projects = await getVisibleProjects(lang);
-const cats = usedCategories(projects);
 const projectsUrl = localeUrl(lang, 'projects/');
 ---
 
-<BaseLayout lang={lang} route="" bare description={intro.replace(/\s*\n\s*/g, ' ')}>
+<BaseLayout lang={lang} route="" bare fontPreload={['Light', 'Medium']} description={intro.replace(/\s*\n\s*/g, ' ')}>
   <Fragment slot="head">
     <link rel="prefetch" href={projectsUrl} />
     <script is:inline define:vars={{ projectsUrl }}>
@@ -53,40 +48,17 @@ const projectsUrl = localeUrl(lang, 'projects/');
   <div class="container intro">
     <div class="lead">
       <h1 class="name reveal" style="--i: 0">{site.name[lang]}</h1>
-      <div class="statement grid-12 reveal" style="--i: 1" lang={introLang}>
-        {role && <p class="role">{role}</p>}
-        <p class="text">{introLines.map((line) => <span class="line">{line}</span>)}</p>
-      </div>
+      <p class="text reveal" style="--i: 1" lang={introLang}>
+        {introLines.map((line) => <span class="line">{line}</span>)}
+      </p>
     </div>
-
-    <div class="foot">
-      {
-        cats.length > 0 && (
-          <nav class="cats" aria-label={t('home.categories')}>
-            <ul role="list">
-              {cats.map(({ key, count }) => (
-                <li>
-                  <a href={`${projectsUrl}?category=${key}`}>
-                    {categoryLabel(key, lang)}
-                    <sup class="tabular">{count}</sup>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )
-      }
-      <a class="enter" href={projectsUrl}>
-        <span class="label-pointer">{t('home.enter')}</span>
-        <span class="label-touch">{t('home.enterTouch')}</span>
-        <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
+    <!-- 화면 전체를 덮는 투명한 링크. 글자는 키보드로 이동했을 때만 보입니다. -->
+    <a class="enter" href={projectsUrl}>{t('home.enter')} →</a>
   </div>
 </BaseLayout>
 
 <style>
-  /* 소개 화면이 헤더 아래 남은 높이를 꽉 채우도록 */
+  /* 소개 화면이 브라우저 높이를 꽉 채우도록 */
   :global(#main) {
     display: flex;
     flex-direction: column;
@@ -95,41 +67,28 @@ const projectsUrl = localeUrl(lang, 'projects/');
   .intro {
     flex: 1;
     display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    padding-block: var(--space-6) var(--space-5);
+    align-items: center;
+    padding-block: var(--space-8);
   }
   .lead {
-    margin-block: auto;
+    max-width: 46rem;
   }
 
   .name {
-    /* 프로젝트 목록으로 이동하면 이 이름이 헤더 왼쪽 이름 자리로 줄어들며 이어집니다 */
+    /* 프로젝트 목록으로 이동하면 이 이름이 헤더 왼쪽 이름 자리로 옮겨 가며 이어집니다 */
     view-transition-name: site-name;
     width: fit-content;
-    font-size: clamp(2.75rem, 1.25rem + 7vw, 8rem);
-    font-weight: var(--weight-semibold);
-    line-height: 1;
-    letter-spacing: -0.04em;
-  }
-
-  .statement {
-    row-gap: var(--space-3);
-    margin-top: var(--space-7);
-  }
-  .role {
-    grid-column: 1 / span 4;
-    padding-top: 0.45em;
     font-size: var(--text-md);
     font-weight: var(--weight-medium);
-    color: var(--fg-muted);
+    letter-spacing: 0;
   }
+
   .text {
-    grid-column: 5 / span 7;
-    max-width: 28em;
-    font-size: var(--text-xl);
-    line-height: 1.38;
-    letter-spacing: -0.02em;
+    margin-top: var(--space-5);
+    font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+    font-weight: var(--weight-light);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
   }
   /* 소개 문장에서 줄을 바꾼 곳은 화면에서도 줄바꿈하고, 긴 줄은 길이를 고르게 나눕니다 */
   .line {
@@ -139,110 +98,38 @@ const projectsUrl = localeUrl(lang, 'projects/');
   .line:empty {
     height: 0.6em;
   }
-  @media (max-width: 48rem) {
-    .role,
-    .text {
-      grid-column: 1 / -1;
-    }
-    .role {
-      padding-top: 0;
-    }
-  }
 
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-3) var(--space-6);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-    animation: fade 0.9s var(--ease) 0.25s both;
-  }
-  .cats ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    margin: 0;
-  }
-  .cats a {
-    /* 화면 전체를 덮는 '프로젝트 보기' 링크보다 위에 있어야 따로 눌립니다 */
-    position: relative;
-    z-index: 2;
-    color: var(--fg-muted);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-  .cats a:hover {
-    color: var(--fg);
-  }
-  sup {
-    margin-left: 0.2em;
-    font-size: 0.7em;
-    vertical-align: super;
-    line-height: 0;
-  }
-
+  /* 화면 어디를 눌러도 이 링크가 눌리도록 투명한 덮개를 깝니다 */
   .enter {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.5em;
-    margin-left: auto;
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-5);
+    font-size: var(--text-sm);
     text-decoration: none;
+    opacity: 0;
   }
-  /* 화면 어디를 눌러도 이 링크가 눌리도록 투명한 덮개를 깝니다 (헤더 메뉴·카테고리는 위에 있음) */
+  .enter:focus-visible {
+    opacity: 1;
+  }
   .enter::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: 1;
   }
-  .arrow {
-    display: inline-block;
-    animation: nudge 2.4s var(--ease) infinite;
-  }
-  .label-touch {
-    display: none;
-  }
-  @media (hover: none) {
-    .label-pointer {
-      display: none;
-    }
-    .label-touch {
-      display: inline;
-    }
-  }
 
   /* 처음 들어왔을 때 순서대로 떠오르는 효과 */
   .reveal {
-    animation: rise 0.9s var(--ease) both;
-    animation-delay: calc(var(--i, 0) * 90ms);
+    animation: rise 1s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 120ms);
   }
-  :global(html[data-vt]) .reveal,
-  :global(html[data-vt]) .foot {
+  :global(html[data-vt]) .reveal {
     animation: none;
   }
-
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(14px);
-    }
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes nudge {
-    0%,
-    55%,
-    100% {
-      transform: translateX(0);
-    }
-    28% {
-      transform: translateX(0.35em);
+      transform: translateY(12px);
     }
   }
 </style>

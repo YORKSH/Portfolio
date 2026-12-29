@@ -257,7 +257,7 @@
 /* ── 확대 보기(라이트박스) ───────────────────────── */
 .pswp {
   --pswp-bg: #0d0d0d;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
 }
 .pswp__caption {
   position: absolute;

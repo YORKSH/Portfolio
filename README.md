@@ -6,11 +6,12 @@
 - 순수 CSS (CSS 변수 기반, 프레임워크 없음)
 - 이미지 자동 최적화 (webp, 반응형 srcset, lazy loading)
 - 한국어/영어 (`/ko/…`, `/en/…`)
-- 첫 화면은 소개 → 아무 곳이나 클릭하면 프로젝트 목록
+- 첫 화면은 이름과 소개 문장만 → 아무 곳이나 클릭하면 프로젝트 목록
+- 글꼴: 한글·영문 모두 KoPubWorld바탕체
 
 | 주소 | 페이지 |
 | --- | --- |
-| `/ko/` | 첫 화면 (이름·소개 문장·카테고리). 아무 곳이나 클릭하면 프로젝트 목록으로 이동 |
+| `/ko/` | 첫 화면 (작은 이름 + 큰 소개 문장 + 배경 점). 아무 곳이나 클릭하면 프로젝트 목록으로 이동 |
 | `/ko/projects/` | 프로젝트 목록 (`?category=residential`, `?sort=asc`) |
 | `/ko/projects/<폴더 이름>/` | 프로젝트 상세 |
 | `/ko/about/`, `/ko/contact/` | 소개(CV), 연락처 |
@@ -264,7 +265,7 @@ ffmpeg -i input.mov -vf "scale=1280:-2" -c:v libx264 -crf 28 -preset slow -an -m
 | 바꿀 것 | 파일 |
 | --- | --- |
 | 이름, 사이트 설명, 이메일, SNS 링크 | `src/config/site.ts` |
-| 첫 화면의 한 줄 소개(`role`)·소개 문장(`intro`) | `src/content/about/ko.md`, `en.md` 맨 위 |
+| 첫 화면의 소개 문장(`intro`) | `src/content/about/ko.md`, `en.md` 맨 위 |
 | About 소개·학력·경력·수상·기술 | `src/content/about/ko.md`, `en.md` |
 | 카테고리·유형 목록 (한/영 이름) | `src/config/taxonomy.ts` |
 | 메뉴·버튼 등 UI 문구 번역 | `src/i18n/ui.ts` |
@@ -282,7 +283,7 @@ export const categories = {
 목록 필터에는 실제로 사용 중인 카테고리만 표시됩니다.
 taxonomy에 없는 값을 frontmatter에 쓰면 빌드할 때 에러로 알려 줍니다 (오타 방지).
 
-**첫 화면:** 큰 이름은 `site.ts`의 `name`, 그 아래 문장은 About 파일의 `intro`입니다.
+**첫 화면:** 작은 이름은 `site.ts`의 `name`, 그 아래 큰 문장은 About 파일의 `intro`입니다.
 `intro: |` 다음 줄부터 공백 2칸 들여쓰기해서 적고, 줄을 바꾼 곳이 화면에서도 줄바꿈됩니다 (긴 줄은 자동으로 고르게 나뉩니다).
 
 ```yaml
@@ -291,8 +292,8 @@ intro: |
   대지의 조건을 지우기보다 드러내는 건축을 고민합니다.
 ```
 
-첫 화면 아래쪽에는 프로젝트가 있는 카테고리가 표시되고, 누르면 그 카테고리로 걸러진 목록으로 바로 이동합니다.
-나머지 아무 곳이나 클릭(모바일은 탭)하면 전체 프로젝트 목록으로 이동합니다. `intro`를 지우면 `site.ts`의 사이트 설명이 대신 표시됩니다.
+첫 화면에는 이름·소개 문장·배경 점 외에 아무것도 없고, 아무 곳이나 클릭(모바일은 탭)하면 프로젝트 목록으로 이동합니다.
+메뉴와 언어 전환(KO/EN)은 목록부터 보입니다. 키보드 Tab을 누르면 오른쪽 아래에 "프로젝트 보기" 링크가 나타납니다. `intro`를 지우면 `site.ts`의 사이트 설명이 대신 표시됩니다.
 
 **About:** 학력·경력·수상은 `sections`로 관리합니다. 섹션 이름을 바꾸거나 `전시`, `출판` 같은 섹션을 자유롭게 추가할 수 있습니다.
 프로필 사진은 `src/content/about/`에 넣고 `photo: ./profile.jpg`의 주석(`#`)을 지우면 표시됩니다.
@@ -307,16 +308,19 @@ intro: |
 --dot-size: 1px;   /* 점 반지름 */
 --dot-gap: 22px;   /* 점 간격 */
 --dot-color: #d9d9d9;  /* 점 색 (흰 배경 기준) */
---font-latin: 'Pretendard Variable';  /* 영문 글꼴 */
+--font-body: 'KoPubWorld Batang', …;  /* 글꼴 */
+--text-base: 0.9375rem;  /* 본문 글자 크기 (15px). 다른 크기도 --text-* 에서 조절 */
 ```
 
 - **상세 페이지 색상:** `bgColor` 하나로 글자색(검정/흰색 중 명도 대비가 높은 쪽), 보조 글자색, 구분선 색, 점 색이 자동으로 계산됩니다 (`src/lib/color.ts`).
-- **페이지 전환:** 첫 화면에서 목록으로 갈 때 큰 이름이 헤더의 이름 자리로 줄어들며 이어집니다.
+- **페이지 전환:** 첫 화면에서 목록으로 갈 때 이름이 헤더의 이름 자리로 옮겨 가며 이어집니다.
   목록에서 상세로 이동할 때는 배경색이 부드럽게 바뀌고, 대표 이미지가 이어지며 커집니다.
   브라우저의 View Transitions 기능을 쓰므로 최신 Chrome·Edge·Safari에서 동작하고, 그 밖의 브라우저에서는 일반 페이지 이동으로 처리됩니다.
   "동작 줄이기" 설정을 켠 사용자에게는 효과가 꺼집니다.
-- **글꼴:** 한글은 Pretendard입니다. 영문도 Pretendard에 포함된 Inter 기반 글꼴을 씁니다.
-  다른 영문 글꼴을 쓰려면 글꼴을 불러온 뒤 `--font-latin`만 바꾸면 됩니다.
+- **글꼴:** 한글·영문 모두 KoPubWorld바탕체(한국출판인회의 배포, Light·Medium·Bold)입니다.
+  원본 파일은 `public/fonts/kopubworld-batang/`에 있고(굵기당 약 3MB), `npm run build` 때 사이트에 실제로 쓰인 글자만 남겨
+  굵기당 수십 KB로 줄입니다 (`scripts/subset-fonts.mjs`). 글을 추가해도 빌드할 때마다 자동으로 다시 계산되니 따로 할 일은 없습니다.
+  사용 조건은 같은 폴더의 `LICENSE.md`(무료 사용·재배포 가능, 글꼴 자체 판매 금지)를 참고하세요.
 
 ---
 
@@ -383,8 +387,11 @@ About·Contact처럼 프로젝트가 아닌 페이지는 가장 최근 프로젝
 ```
 ├─ .github/workflows/deploy.yml   GitHub Pages 자동 배포
 ├─ astro.config.mjs               배포 주소(site/base) 설정
-├─ scripts/new-project.mjs        npm run new
+├─ scripts/
+│  ├─ new-project.mjs             npm run new
+│  └─ subset-fonts.mjs            빌드 후 글꼴을 쓰인 글자만 남겨 줄이기
 ├─ public/                        favicon 등 그대로 복사되는 파일
+│  └─ fonts/kopubworld-batang/    KoPubWorld바탕체 원본 + 라이선스
 └─ src/
    ├─ content.config.ts           frontmatter 스키마 (검증 규칙)
    ├─ config/
@@ -394,7 +401,7 @@ About·Contact처럼 프로젝트가 아닌 페이지는 가장 최근 프로젝
    ├─ content/
    │  ├─ projects/<slug>/         프로젝트 (폴더 = URL)
    │  │  └─ _template/            새 프로젝트 템플릿 (빌드 제외)
-   │  └─ about/ko.md, en.md       첫 화면 소개 문장 + About/CV
+   │  └─ about/ko.md, en.md       첫 화면 소개 문장(intro) + About/CV
    ├─ components/                 화면 구성 요소
    │  └─ mdx/                     본문용 Gallery·Photo·Drawing·Diagram·Video
    ├─ layouts/                    공통 레이아웃, 상세 페이지 레이아웃
