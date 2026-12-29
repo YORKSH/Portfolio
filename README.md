@@ -309,7 +309,9 @@ intro: |
 --dot-gap: 22px;   /* 점 간격 */
 --dot-color: #d9d9d9;  /* 점 색 (흰 배경 기준) */
 --font-body: 'KoPubWorld Batang', …;  /* 글꼴 */
---text-base: 0.9375rem;  /* 본문 글자 크기 (15px). 다른 크기도 --text-* 에서 조절 */
+--size-small: 10pt;  /* 메뉴·정보·캡션 */
+--size-body: 11pt;   /* 본문 */
+--size-large: 12pt;  /* 제목·첫 화면 소개 문장 */
 ```
 
 - **상세 페이지 색상:** `bgColor` 하나로 글자색(검정/흰색 중 명도 대비가 높은 쪽), 보조 글자색, 구분선 색, 점 색이 자동으로 계산됩니다 (`src/lib/color.ts`).
@@ -317,6 +319,8 @@ intro: |
   목록에서 상세로 이동할 때는 배경색이 부드럽게 바뀌고, 대표 이미지가 이어지며 커집니다.
   브라우저의 View Transitions 기능을 쓰므로 최신 Chrome·Edge·Safari에서 동작하고, 그 밖의 브라우저에서는 일반 페이지 이동으로 처리됩니다.
   "동작 줄이기" 설정을 켠 사용자에게는 효과가 꺼집니다.
+- **글자 크기:** 사이트 전체가 10pt·11pt·12pt 세 크기만 씁니다. 위 세 줄을 바꾸면 모든 페이지에 반영됩니다.
+  크기 차이가 작으므로 제목은 굵기(Bold)로 구분합니다.
 - **글꼴:** 한글·영문 모두 KoPubWorld바탕체(한국출판인회의 배포, Light·Medium·Bold)입니다.
   원본 파일은 `public/fonts/kopubworld-batang/`에 있고(굵기당 약 3MB), `npm run build` 때 사이트에 실제로 쓰인 글자만 남겨
   굵기당 수십 KB로 줄입니다 (`scripts/subset-fonts.mjs`). 글을 추가해도 빌드할 때마다 자동으로 다시 계산되니 따로 할 일은 없습니다.

@@ -35,10 +35,12 @@
 .prose h2 {
   margin-top: var(--space-8);
   font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
 }
 .prose h3 {
   margin-top: var(--space-7);
   font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
 }
 .prose h2 + *,
 .prose h3 + * {

@@ -28,7 +28,7 @@ const introLang = about && about.id !== lang ? about.id : undefined;
 const projectsUrl = localeUrl(lang, 'projects/');
 ---
 
-<BaseLayout lang={lang} route="" bare fontPreload={['Light', 'Medium']} description={intro.replace(/\s*\n\s*/g, ' ')}>
+<BaseLayout lang={lang} route="" bare description={intro.replace(/\s*\n\s*/g, ' ')}>
   <Fragment slot="head">
     <link rel="prefetch" href={projectsUrl} />
     <script is:inline define:vars={{ projectsUrl }}>
@@ -71,24 +71,24 @@ const projectsUrl = localeUrl(lang, 'projects/');
     padding-block: var(--space-8);
   }
   .lead {
-    max-width: 46rem;
+    max-width: 40rem;
   }
 
   .name {
     /* 프로젝트 목록으로 이동하면 이 이름이 헤더 왼쪽 이름 자리로 옮겨 가며 이어집니다 */
     view-transition-name: site-name;
     width: fit-content;
-    font-size: var(--text-md);
-    font-weight: var(--weight-medium);
+    font-size: var(--size-small);
+    font-weight: var(--weight-regular);
     letter-spacing: 0;
   }
 
   .text {
-    margin-top: var(--space-5);
-    font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
-    font-weight: var(--weight-light);
-    line-height: 1.6;
-    letter-spacing: -0.01em;
+    margin-top: var(--space-4);
+    font-size: var(--size-large);
+    font-weight: var(--weight-regular);
+    line-height: 2;
+    letter-spacing: 0;
   }
   /* 소개 문장에서 줄을 바꾼 곳은 화면에서도 줄바꿈하고, 긴 줄은 길이를 고르게 나눕니다 */
   .line {
